@@ -5,8 +5,12 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -18,5 +22,5 @@ jobs:
       # New projects start with a first commit, which needs a git identity.
       - run: git config --global user.name "Test"
       - run: git config --global user.email "test@example.com"
-      - run: uv sync
+      - run: uv sync --locked
       - run: uv run pytest -q

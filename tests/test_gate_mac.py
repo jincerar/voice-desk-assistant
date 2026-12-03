@@ -76,6 +76,25 @@ def test_a_look_job_reads_inside_its_folder_only():
     assert shell("cat /etc/passwd", "look") == "never"
 
 
+@pytest.mark.parametrize(
+    "tool, tool_input",
+    [
+        ("Read", {"file_path": "//Users/sam/Documents/Bank/a.pdf"}),
+        ("Glob", {"pattern": "//Users/sam/Documents/Bank/*"}),
+        ("Write", {"file_path": "//Users/sam/pet/config/settings.toml"}),
+    ],
+)
+def test_a_doubled_first_slash_does_not_soften_a_refusal(tool, tool_input):
+    assert tier(tool, tool_input) == "never"
+
+
+def test_the_private_spelling_of_a_system_folder_is_the_same_folder():
+    assert tier("Read", {"file_path": "/private/tmp/secret/a.txt"}, blocked=["/tmp/secret"]) == "never"
+    assert tier("Read", {"file_path": "/tmp/secret/a.txt"}, blocked=["/private/tmp/secret"]) == "never"
+    assert gate._norm("/private/var/folders/x", ".") == "/var/folders/x"
+    assert gate._norm("/private/notes", ".") == "/private/notes"
+
+
 def test_a_short_folder_name_is_not_read_as_a_drive():
     assert gate._norm("/c/work/a.txt", ".") == "/c/work/a.txt"
     assert tier("Read", {"file_path": "/a/b.txt"}) == "ask"

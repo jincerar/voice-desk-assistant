@@ -76,6 +76,7 @@ def test_a_settings_file_without_names_still_loads(tmp_path, monkeypatch):
 def test_on_a_mac_the_mac_values_replace_the_others(monkeypatch):
     from assistant import settings
 
+    monkeypatch.setattr(settings.system, "MAC", False)
     windows = settings.load()
     monkeypatch.setattr(settings.system, "MAC", True)
     mac = settings.load()

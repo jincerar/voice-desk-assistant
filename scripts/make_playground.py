@@ -2,6 +2,7 @@ import os
 import shutil
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 FOLDER = Path.home() / "assistant-playground"
@@ -44,6 +45,9 @@ def _writable(function, path, _):
 
 def main():
     if FOLDER.exists():
+        # Only a playground this script made is replaced.
+        if not (FOLDER / "slow.py").exists():
+            sys.exit(f"{FOLDER} exists and is not a playground; move it away first.")
         shutil.rmtree(FOLDER, onerror=_writable)
     FOLDER.mkdir()
     for name, content in FILES.items():

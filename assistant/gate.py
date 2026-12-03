@@ -58,7 +58,11 @@ def _norm(path, folder):
     path = os.path.expanduser(path)
     if not os.path.isabs(path):
         path = os.path.join(str(folder), path)
-    return os.path.normpath(path).replace("\\", "/").lower()
+    path = os.path.normpath(path).replace("\\", "/").lower()
+    if not WINDOWS:
+        # macOS keeps a doubled first slash, and reaches /var, /tmp and /etc through /private as well.
+        path = re.sub(r"^/private(?=/(var|tmp|etc)(/|$))", "", re.sub(r"^/+", "/", path))
+    return path
 
 
 def _inside(path, root):
