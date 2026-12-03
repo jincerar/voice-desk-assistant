@@ -21,7 +21,7 @@ Midna and The Legend of Zelda belong to Nintendo. This is a fan tribute with no 
 | The face, with Approve, Refuse and Stop | Works, in a window on the laptop. |
 | A body: Raspberry Pi and a touch screen | Planned. The parts are chosen and the pictures here are mock-ups. See [the hardware guide](docs/HARDWARE.md). |
 
-It runs on Windows 10 and 11. Other systems would need changes to how windows are opened and where the key is stored.
+It runs on Windows 10 and 11 and on macOS. I built and use it on Windows. The Mac side is newer: GitHub runs the tests on a real Mac at every change, but nobody has yet tried the voice, the talk key and the windows by hand on one. If you do, tell me how it went in an issue.
 
 ## How it works
 
@@ -39,7 +39,7 @@ The face shows what is going on:
 
 ## Set it up
 
-You need Windows, [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) (it installs Python and the packages) and an [Anthropic API key](https://console.anthropic.com). The key is paid by use; each job stops at 2 dollars unless you change the limit.
+You need Windows or macOS, [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) (it installs Python and the packages) and an [Anthropic API key](https://console.anthropic.com). The key is paid by use; each job stops at 2 dollars unless you change the limit.
 
 1. Get the code and install it.
 
@@ -49,7 +49,7 @@ You need Windows, [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) (
    uv sync
    ```
 
-2. Store your API key. It goes into Windows Credential Manager, never into a file.
+2. Store your API key. It goes into the system's key store (Windows Credential Manager or the macOS Keychain), never into a file.
 
    ```powershell
    uv run python -m assistant key set
@@ -69,13 +69,25 @@ You need Windows, [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) (
 
 5. Open `config/settings.toml`, put your name in `owner`, and add your own projects under `[folders]`. A job can only work in a folder on that list.
 
-6. Start it by double-clicking `Start.cmd`, or:
+6. Start it by double-clicking `Start.cmd` on Windows or `start.command` on a Mac, or:
 
    ```powershell
    uv run python -m assistant
    ```
 
-A terminal and the face open. Hold the **right Ctrl** key, wait for the short tone, speak, and let go. You can also type in the terminal.
+A terminal and the face open. Hold the talk key, wait for the short tone, speak, and let go. The talk key is the **right Ctrl** key on Windows and the **right Option** key on a Mac. You can also type in the terminal.
+
+### On a Mac
+
+macOS asks for permission the first time each of these happens. Without them the assistant still works by typing.
+
+| Permission | For | Where |
+|---|---|---|
+| Microphone | Hearing you | The system asks by itself |
+| Input Monitoring and Accessibility | Noticing the talk key and the kill shortcut | System Settings, Privacy & Security: add your terminal app to both lists, then start again |
+| Automation | Opening a Terminal window for each job | The system asks by itself |
+
+The face opens as its own window when Google Chrome is installed, and in your default browser otherwise. A project folder reached through a link (a symlink) asks for approval at every change, so list its real path.
 
 ## Things to say
 
@@ -90,7 +102,7 @@ A terminal and the face open. Hold the **right Ctrl** key, wait for the short to
 | "Start a new project called recipe box, with a script that prints three recipes." | It repeats the plan, waits for your go, then creates the project and starts a job in it. |
 | "Remember that the next thing for my site is the contact page." | It keeps the note and knows it next time. |
 
-In the terminal, `stop` stops the jobs, `quit` leaves, and `kill` ends everything at once. Ctrl+Alt+K does the same as `kill` from any window.
+In the terminal, `stop` stops the jobs, `quit` leaves, and `kill` ends everything at once. Ctrl+Alt+K on Windows, or Ctrl+Cmd+K on a Mac, does the same as `kill` from any window.
 
 ## Make it yours
 
@@ -100,7 +112,7 @@ In the terminal, `stop` stops the jobs, `quit` leaves, and `kill` ends everythin
 | The character | `config/personality.md`, a few sentences in plain words |
 | The voice | `voice` in the settings. Any [piper voice](https://github.com/OHF-Voice/piper1-gpl) works; run `voice setup` again after changing it. |
 | The face | `assistant/face_page/`. The colours are the first lines of `face.css`, and each mood is one drawing in `index.html`. Open the page with `?state=idle` at the end of the address to see a mood without starting anything. |
-| The key you hold, the kill shortcut | `talk_key` and `kill_shortcut` in the settings |
+| The key you hold, the kill shortcut | `talk_key` and `kill_shortcut` in the settings. The values under `[mac]` are the ones used on a Mac. |
 | Where jobs may work | `[folders]` in the settings |
 | What it knows about you | Create the folder named by `context_folder` and put `.md` or `.txt` files in it. They are read at every start. |
 | The models and the limits | The first lines of the settings |
@@ -115,7 +127,7 @@ The plan is a Raspberry Pi 5 behind a 5 inch touch screen, so the face sits on t
 
 ## Safety, in short
 
-The gate is a set of checks on commands and paths, written for one person's laptop. It is careful, and it is tested (`uv run pytest -q`), but it is not a sandbox: Windows cannot fence in a terminal command. List only folders you are willing to expose, and read a branch before you merge it.
+The gate is a set of checks on commands and paths, written for one person's laptop. It is careful, and it is tested (`uv run pytest -q`), but it is not a sandbox: nothing here fences in a terminal command. List only folders you are willing to expose, and read a branch before you merge it.
 
 ## Licence
 

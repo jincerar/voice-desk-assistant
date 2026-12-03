@@ -1,8 +1,18 @@
-import os
+import ntpath
+from types import SimpleNamespace
 
 import pytest
 
+from assistant import gate
 from assistant.gate import claude_blocked, decide
+
+
+# These are the Windows rules; they run the same on any system. The Mac rules are in test_gate_mac.py.
+@pytest.fixture(autouse=True)
+def on_windows(monkeypatch):
+    monkeypatch.setattr(gate, "WINDOWS", True)
+    monkeypatch.setattr(gate, "os", SimpleNamespace(path=ntpath))
+    monkeypatch.setenv("USERPROFILE", "C:\\Users\\sam")
 
 FOLDER = "C:/Users/sam/projects/play"
 BLOCKED = ["C:/Users/sam/Documents/Bank"]
@@ -190,7 +200,7 @@ def test_blocked_folders_come_from_the_claude_code_settings(tmp_path):
 
 def test_a_home_folder_rule_blocks_file_tools_and_commands():
     blocked = ["~/Documents/Bank"]
-    inside_home = os.path.expanduser("~/Documents/Bank statements/a.pdf")
+    inside_home = ntpath.expanduser("~/Documents/Bank statements/a.pdf")
     assert decide("Read", {"file_path": inside_home}, "work", FOLDER, set(), blocked, OWN)[0] == "never"
     assert decide("Bash", {"command": "cat ~/Documents/Bank/a.txt"}, "work", FOLDER, set(), blocked, OWN)[0] == "never"
 

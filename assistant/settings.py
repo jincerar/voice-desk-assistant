@@ -3,7 +3,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from assistant import store
+from assistant import store, system
 from assistant.gate import claude_blocked
 from assistant.keys import mask
 from assistant.store import ROOT
@@ -28,6 +28,8 @@ def fill(text, config):
 
 def load():
     config = tomllib.loads((ROOT / "config" / "settings.toml").read_text(encoding="utf-8"))
+    if system.MAC:
+        config.update(config.get("mac", {}))
     config.setdefault("name", "Assistant")
     config.setdefault("owner", "the owner")
     # Job branches carry the assistant's name, such as midna/fix-tests.
@@ -38,7 +40,7 @@ def load():
         for name, path in config.get("folders", {}).items()
     }
     config["new_projects"] = os.path.expandvars(os.path.expanduser(config.get("new_projects_folder", ""))).replace("\\", "/")
-    config["apps"] = {name: os.path.expandvars(target) for name, target in config.get("apps", {}).items()}
+    config["apps"] = {name: os.path.expanduser(os.path.expandvars(target)) for name, target in config.get("apps", {}).items()}
     # The program's own folder is closed to jobs.
     config["blocked"] = [str(ROOT)] + config.get("blocked_folders", []) + claude_blocked()
     config["own"] = [str(ROOT / "config"), str(ROOT / "data")]

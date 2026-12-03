@@ -32,11 +32,16 @@ new_projects_folder = "~/assistant-projects"
 # A folder is protected when its path starts like a protected one, so "site" also covers "site-old".
 blocked_folders = []
 
+# On a Mac these replace the values above. MacBooks have no right Ctrl key, so the talk key is the right Option key.
+[mac]
+talk_key = "alt_r"
+kill_shortcut = "<ctrl>+<cmd>+k"
+
 # The folders jobs may work in, by the name you will say.
 [folders]
-playground = "%TEMP%/assistant-playground"
+playground = "~/assistant-playground"
 # "my site" = "~/code/my-site"
 
 # Things the assistant may open, by name: a folder, a program or a web address.
 [apps]
-"playground folder" = "%TEMP%/assistant-playground"
+"playground folder" = "~/assistant-playground"
