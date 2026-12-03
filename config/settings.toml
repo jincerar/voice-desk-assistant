@@ -1,0 +1,42 @@
+# Who the assistant is, and who it works for.
+name = "Midna"
+owner = "Jose"
+
+# The models: one for the assistant itself, one for jobs that only read, one for jobs that change files.
+creature_model = "claude-haiku-5-5"
+look_model = "claude-haiku-5-5"
+work_model = "claude-sonnet-5-5"
+
+# Limits for one job.
+job_spending_cap_usd = 2.0
+job_max_turns = 60
+approval_wait_seconds = 60
+
+face_port = 8765
+kill_shortcut = "<ctrl>+<alt>+k"
+
+# Voice: the key to hold while speaking, the listening model and the speaking voice.
+talk_key = "ctrl_r"
+listen_model = "base.en"
+voice = "en_US-amy-medium"
+
+# Open the face and a watch window for each job.
+open_windows = true
+
+# Every .md and .txt file in this folder is read at start as background about you.
+context_folder = "~/assistant-context"
+# New projects the assistant creates go here.
+new_projects_folder = "~/assistant-projects"
+
+# Extra folders no job may read or change. The program's own folder is always protected.
+# A folder is protected when its path starts like a protected one, so "site" also covers "site-old".
+blocked_folders = []
+
+# The folders jobs may work in, by the name you will say.
+[folders]
+playground = "%TEMP%/assistant-playground"
+# "my site" = "~/code/my-site"
+
+# Things the assistant may open, by name: a folder, a program or a web address.
+[apps]
+"playground folder" = "%TEMP%/assistant-playground"
