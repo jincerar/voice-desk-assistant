@@ -15,7 +15,7 @@ from assistant import keys
 def key_command(action):
     if action == "set":
         if keys.set_key():
-            print("Key stored in Windows Credential Manager.")
+            print("Key stored in the system's key store.")
             return 0
         print("That does not look like an API key. Nothing stored.")
         return 1
@@ -34,7 +34,7 @@ LONGEST_HOLD = 60
 def shortcut(keys, action):
     from pynput import keyboard
 
-    # On Windows pynput reports the right Alt key as AltGr and does not count it as Alt.
+    # pynput reports the right Alt key as AltGr on Windows and does not count it as Alt.
     class EitherAlt(keyboard.GlobalHotKeys):
         def canonical(self, key):
             key = super().canonical(key)
@@ -94,7 +94,7 @@ def voice_setup():
 
 
 async def chat():
-    from assistant import approval, commands, creature, face, jobs, settings, store
+    from assistant import approval, commands, creature, face, jobs, settings, store, system
 
     config = settings.load()
     loop = asyncio.get_running_loop()
@@ -308,7 +308,7 @@ async def chat():
     print(f"Type to talk, or {talk}.", flush=True)
     print(f"stop ends the jobs, quit leaves, kill ends everything. Kill shortcut: {kill_keys}", flush=True)
     if config.get("open_windows"):
-        subprocess.Popen(["cmd", "/c", "start", "", "msedge", f"--app=http://127.0.0.1:{config['face_port']}"])
+        system.open_face(f"http://127.0.0.1:{config['face_port']}")
     threading.Thread(target=read_typed, daemon=True).start()
 
     while True:

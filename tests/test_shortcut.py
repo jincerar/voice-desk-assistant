@@ -1,6 +1,11 @@
+import sys
+
 import pytest
 
 from assistant.__main__ import shortcut
+
+# The key codes below are Windows ones.
+pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows key codes")
 
 PRESS = 0x0100
 KEYS = {"left ctrl": 162, "right ctrl": 163, "left alt": 164, "right alt": 165, "k": 0x4B, "j": 0x4A}

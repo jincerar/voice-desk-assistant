@@ -1,6 +1,4 @@
-import os
-
-from assistant import store
+from assistant import store, system
 
 
 def open_entry(name, entries, opener=None):
@@ -9,6 +7,6 @@ def open_entry(name, entries, opener=None):
     if not match:
         store.log("open refused", name=name)
         return False, f"{name or 'That'} is not on the list of things I may open."
-    (opener or os.startfile)(entries[match])
+    (opener or system.open_target)(entries[match])
     store.log("opened", name=match, target=entries[match])
     return True, f"Opened {match}."

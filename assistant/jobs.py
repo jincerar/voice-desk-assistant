@@ -21,7 +21,7 @@ from claude_agent_sdk import (
     ToolUseBlock,
 )
 
-from assistant import approval, gate, settings, store
+from assistant import approval, gate, settings, store, system
 from assistant.keys import get_key
 
 JOBS = {}
@@ -49,7 +49,7 @@ WORK_RULES = (
     "You do not need to commit: your changes are committed for you on a branch when you finish."
 )
 # A fixed tool list: no web, no connectors, no helper agents.
-LOOK_TOOLS = ["Read", "Glob", "Grep", "Bash", "PowerShell"]
+LOOK_TOOLS = ["Read", "Glob", "Grep", "Bash"] + ([] if system.MAC else ["PowerShell"])
 WORK_TOOLS = LOOK_TOOLS + ["Edit", "Write", "TodoWrite"]
 DECISIONS = {"free": "allow", "ask": "ask", "never": "deny"}
 TOO_COMPLEX = (
@@ -381,20 +381,14 @@ def check(job_id):
 
 
 def watch(job_id):
-    subprocess.Popen(
-        ["cmd", "/c", "start", f"Job {job_id}", "cmd", "/k", sys.executable, "-m", "assistant", "watch", job_id],
-        cwd=store.ROOT,
-    )
+    system.open_terminal(f"Job {job_id}", [sys.executable, "-m", "assistant", "watch", job_id], store.ROOT)
 
 
 def show(job_id):
     job = JOBS.get(job_id) or next((old for old in store.jobs() if old["id"] == job_id), None)
     if not job or not job.get("session_id"):
         return False
-    subprocess.Popen(
-        ["cmd", "/c", "start", f"Job {job_id}", "cmd", "/k", "claude", "--resume", job["session_id"]],
-        cwd=job["folder"],
-    )
+    system.open_terminal(f"Job {job_id}", ["claude", "--resume", job["session_id"]], job["folder"])
     store.log("shown", job=job_id)
     return True
 

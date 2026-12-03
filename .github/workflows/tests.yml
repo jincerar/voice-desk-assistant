@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      # New projects start with a first commit, which needs a git identity.
+      - run: git config --global user.name "Test"
+      - run: git config --global user.email "test@example.com"
+      - run: uv sync
+      - run: uv run pytest -q

@@ -46,11 +46,13 @@ READ_ONLY = (
 )
 SAFE_LOOK = re.compile(rf"^({READ_ONLY})(?=\s|$)")
 SAFE_WORK = re.compile(rf"^({READ_ONLY}|git\s+(add|commit))(?=\s|$)")
+WINDOWS = os.name == "nt"
 
 
 def _norm(path, folder):
     path = str(path).replace("\\", "/")
-    drive = re.match(r"^/([a-zA-Z])/(.*)", path)
+    # Git Bash on Windows writes C:/x as /c/x.
+    drive = WINDOWS and re.match(r"^/([a-zA-Z])/(.*)", path)
     if drive:
         path = f"{drive.group(1)}:/{drive.group(2)}"
     path = os.path.expanduser(path)
@@ -64,7 +66,7 @@ def _inside(path, root):
 
 
 def _spellings(prefix):
-    found = {prefix, "/" + prefix[0] + prefix[2:]}
+    found = {prefix, "/" + prefix[0] + prefix[2:]} if WINDOWS else {prefix}
     home = _norm("~", ".")
     if prefix.startswith(home):
         found.add("~" + prefix[len(home):])
@@ -117,7 +119,7 @@ def _leaves_folder(text, folder):
             if token[2:3] != "/" or not _inside(_norm(token, folder), folder):
                 return True
         elif token.startswith("/"):
-            if not re.match(r"^/[a-z]/", token) or not _inside(_norm(token, folder), folder):
+            if (WINDOWS and not re.match(r"^/[a-z]/", token)) or not _inside(_norm(token, folder), folder):
                 return True
     return False
 

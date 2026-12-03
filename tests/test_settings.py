@@ -71,3 +71,26 @@ def test_a_settings_file_without_names_still_loads(tmp_path, monkeypatch):
     config = settings.load()
     assert config["name"] == "Assistant" and config["owner"] == "the owner"
     assert config["branch"] == "assistant"
+
+
+def test_on_a_mac_the_mac_values_replace_the_others(monkeypatch):
+    from assistant import settings
+
+    windows = settings.load()
+    monkeypatch.setattr(settings.system, "MAC", True)
+    mac = settings.load()
+    assert windows["talk_key"] == "ctrl_r" and mac["talk_key"] == "alt_r"
+    assert mac["kill_shortcut"] != windows["kill_shortcut"]
+
+
+def test_the_playground_is_the_one_the_script_makes():
+    from assistant import settings
+    from scripts import make_playground
+
+    assert settings.load()["folders"]["playground"] == str(make_playground.FOLDER).replace("\\", "/")
+
+
+def test_a_listed_folder_to_open_is_a_full_path():
+    from assistant import settings
+
+    assert not settings.load()["apps"]["playground folder"].startswith("~")

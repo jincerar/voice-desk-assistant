@@ -2,10 +2,9 @@ import os
 import shutil
 import stat
 import subprocess
-import tempfile
 from pathlib import Path
 
-FOLDER = Path(tempfile.gettempdir()) / "assistant-playground"
+FOLDER = Path.home() / "assistant-playground"
 
 FILES = {
     "README.md": "# Playground\n\nA throwaway project for testing the assistant. Run the tests with `python -m unittest`.\n",
